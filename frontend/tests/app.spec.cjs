@@ -423,7 +423,23 @@ test('Yahoo half-PPR source loads the confirmed public top 30', async ({ page })
   const quickSources = page.getByLabel('Quick base source switcher').getByRole('button')
   await expect(quickSources).toHaveCount(4)
   for (const label of ['ESPN', 'Fantasy Pros', 'Yahoo Half PPR', 'Yahoo Full PPR']) await expect(quickSources.filter({ hasText: label })).toHaveCount(1)
-  await expect(page.getByText('Source updated 2026/08/06 · observed 2026-08-08')).toBeVisible()
+  await expect(page.getByText(/Source updated .* · observed/)).toBeVisible()
+})
+
+test.describe('local observation date', () => {
+  test.use({ timezoneId: 'America/Los_Angeles', locale: 'en-US' })
+
+  test('shows the prior local day for an observation just after UTC midnight', async ({ page }) => {
+    await page.route('**/data/manifest.json', async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replace(/"observedAt"\s*:\s*"[^"]+"/g, '"observedAt":"2026-11-29T02:00:00Z"')
+      await route.fulfill({ response, body })
+    })
+    await page.goto('./')
+    await page.getByRole('button', { name: /Settings/ }).click()
+    await openCurrentSheet(page)
+    await expect(page.getByText(/Source updated .* · observed/).locator('time')).toHaveText('11/28/2026')
+  })
 })
 
 test('Yahoo full-PPR source exposes both adjusted profiles and populated adjusted ranks', async ({ page }) => {

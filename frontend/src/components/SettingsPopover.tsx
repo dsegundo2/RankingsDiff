@@ -119,6 +119,8 @@ export function SettingsPopover({ open, manifest, selectedSeason, selectedSource
   useEffect(() => setDraftSlotInput(String(draftSlot)), [draftSlot])
   useEffect(() => setDraftSizeInput(String(draftSize)), [draftSize])
   if (!open) return null
+  const profile = adjustedProfiles.find((item) => item.id === selectedAdjustedProfile)
+  const observed = profile?.observedAt ? new Date(profile.observedAt) : null
   const currentSeason = manifest.seasons.find((season) => season.season === selectedSeason) ?? manifest.seasons[0]
 
   const activePaneMeta = panes.find((pane) => pane.id === activePane) ?? panes[0]
@@ -171,7 +173,7 @@ export function SettingsPopover({ open, manifest, selectedSeason, selectedSource
                   <select aria-label="Adjusted rankings" value={selectedAdjustedProfile} onChange={(event) => onAdjustedProfile(event.target.value)}>
                     {adjustedProfiles.map((profile) => <option key={profile.id} value={profile.id}>{adjustedProfileLabel(profile)}</option>)}
                   </select>
-                  {adjustedProfiles.find((profile) => profile.id === selectedAdjustedProfile)?.sourceUpdated ? <small>Source updated {adjustedProfiles.find((profile) => profile.id === selectedAdjustedProfile)?.sourceUpdated} · observed {adjustedProfiles.find((profile) => profile.id === selectedAdjustedProfile)?.observedAt?.slice(0, 10)}</small> : null}
+                  {profile?.sourceUpdated ? <small>Source updated {profile.sourceUpdated}{observed && Number.isFinite(observed.getTime()) ? <> · observed <time dateTime={profile.observedAt ?? undefined}>{observed.toLocaleDateString()}</time></> : null}</small> : null}
                 </label>
                 <label className="select-field select-field--pretty">
                   <span>Base sheet</span>
